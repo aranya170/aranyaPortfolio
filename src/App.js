@@ -14,6 +14,7 @@ import Contact from "./components/Contact";
 import GitHubContributions from "./components/GitHubContributions";
 import { StarsCanvas } from "./components/StarBackground";
 import DataSyncIndicator from "./components/DataSyncIndicator";
+import EasterEggs from "./components/EasterEggs";
 import "./App.css";
 import "./styles/Global.css";
 
@@ -26,6 +27,7 @@ function MainPortfolio() {
     <div className="App">
       {showStars && <StarsCanvas />}
       <DataSyncIndicator />
+      <EasterEggs />
       <>
         <NavBar showStars={showStars} setShowStars={setShowStars} />
         <SideNavBar showStars={showStars} setShowStars={setShowStars} />

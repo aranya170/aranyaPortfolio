@@ -102,10 +102,7 @@ export default function ProjectsSector() {
       dataset: project.dataset || "",
       tags: tags || [],
       sort_order: project.sort_order || 1,
-      files:
-        project.files && project.files.length > 0
-          ? project.files
-          : [{ name: "README.md", type: "info", content: "", language: "markdown", sort_order: 1 }],
+      files: project.files || [],
     });
     setIsModalOpen(true);
   };
@@ -504,7 +501,7 @@ export default function ProjectsSector() {
                       <VscCloudUpload /> {uploading ? "Uploading..." : "Upload"}
                       <input
                         type="file"
-                        accept="image/*"
+                        accept=".jpg,.jpeg,.png,.gif,.webp,.avif"
                         onChange={handleImageUpload}
                         style={{ display: "none" }}
                       />

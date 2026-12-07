@@ -14,8 +14,8 @@ import {
 
 export default function OverviewSector({ onNavigateTab }) {
   const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [reseedLoading, setReseedLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
 
   const loadStats = async () => {
@@ -37,7 +37,7 @@ export default function OverviewSector({ onNavigateTab }) {
   }, []);
 
   const handleReseed = async () => {
-    if (!window.confirm("Are you sure you want to reset and reseed all database tables with original portfolio data?")) {
+    if (!window.confirm("Reset all site content (projects, timeline, about, etc.) to the seed data? Admin accounts and messages are kept.")) {
       return;
     }
     try {

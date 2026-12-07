@@ -5,6 +5,7 @@ import Navbar from "react-bootstrap/Navbar";
 import "../styles/NavBar.css";
 import Icon from "./Icons";
 import { gsap } from "gsap";
+import { foundEgg } from "./EasterEggs";
 
 class NavBar extends React.Component {
   constructor(props) {
@@ -206,6 +207,22 @@ class NavBar extends React.Component {
     window.removeEventListener("scroll", this.handleScroll);
   }
 
+  // Easter egg 1: three quick clicks on the logo
+  handleLogoClick() {
+    const now = Date.now();
+    this.logoClicks = (this.logoClicks || []).filter((t) => now - t < 1500);
+    this.logoClicks.push(now);
+    if (this.logoClicks.length < 3) return;
+    this.logoClicks = [];
+    const logo = this.logoRef.current;
+    if (logo) {
+      logo.classList.remove("logo-barrel-roll");
+      void logo.offsetWidth; // restart the animation
+      logo.classList.add("logo-barrel-roll");
+    }
+    foundEgg("logo", "Barrel roll! The \"A.\" stands for Aranya. And for Approved.");
+  }
+
   handleScroll() {
     const { lastScrollY } = this.state;
     const currentScrollY = window.scrollY;
@@ -242,7 +259,11 @@ class NavBar extends React.Component {
           }}
         >
           <Navbar.Brand href="#" style={{ marginRight: "auto" }}>
-            <div className="logo-container btn-effect" ref={this.logoRef}>
+            <div
+              className="logo-container btn-effect"
+              ref={this.logoRef}
+              onClick={() => this.handleLogoClick()}
+            >
               <img
                 className="logo"
                 src="/assets/aranya-logo-mark.png"

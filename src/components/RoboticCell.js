@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import "../styles/RoboticCell.css";
+import { foundEgg } from "./EasterEggs";
 
 // Hero visual: a vision-guided robotic sorting cell, rendered in 3D.
 //
@@ -32,6 +33,8 @@ const BELT = { y: 0.34, z: 1.35, xStart: -2.55, xEnd: 2.45, speed: 0.28, width: 
 const SCAN_X = -1.25;
 const MAX_ITEMS = 7;
 const MANUAL_TIMEOUT = 3.5;
+const PICK_WINDOW = { from: -1.1, to: 0.55 }; // belt x where the autopilot may start a pick
+const PICK_ABORT_X = 1.3; // past this the gripper can no longer reach a moving item
 
 const CLASSES = {
   plastic: { label: "PLASTIC", half: 0.13 },
@@ -40,12 +43,19 @@ const CLASSES = {
 };
 const CLASS_KEYS = Object.keys(CLASSES);
 
+// Easter egg: poke the scanner camera three times and a rubber duck joins the belt.
+// It is not trash, so the autopilot lifts it onto the camera gantry instead of a bin.
+const DUCK = { label: "RUBBER DUCK", half: 0.09 };
+const classInfo = (cls) => (cls === "duck" ? DUCK : CLASSES[cls]);
+
 const BINS = {
   plastic: { x: -1.15, z: -1.35 },
   metal: { x: 0, z: -1.45 },
   paper: { x: 1.15, z: -1.35 },
 };
 const BIN_SIZE = { w: 0.62, h: 0.42, d: 0.62 };
+const GANTRY_TOP = 1.185;
+const DUCK_PERCH = new THREE.Vector3(SCAN_X, GANTRY_TOP + DUCK.half, BELT.z);
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -125,6 +135,8 @@ function createStore() {
     hoverBin: null,
     hoverBelt: false,
     binFlash: {},
+    danceUntil: -Infinity,
+    scannerPokes: [],
     lastSpawn: 0,
     scan: null,
     reduceMotion: false,
@@ -149,10 +161,10 @@ function createStore() {
 
 const isManual = (store) => store.now - store.lastInteract < MANUAL_TIMEOUT;
 
-function spawnItem(store, atX) {
+function spawnItem(store, atX, forcedCls) {
   if (store.items.length >= MAX_ITEMS) return;
-  const cls = CLASS_KEYS[Math.floor(Math.random() * CLASS_KEYS.length)];
-  const half = CLASSES[cls].half;
+  const cls = forcedCls || CLASS_KEYS[Math.floor(Math.random() * CLASS_KEYS.length)];
+  const half = classInfo(cls).half;
   // Anything spawned past the scanner would never be classified, so keep it upstream
   const x = atX === undefined ? BELT.xStart : clamp(atX, BELT.xStart, SCAN_X - 0.25);
   store.items.push({
@@ -163,7 +175,7 @@ function spawnItem(store, atX) {
     rotY: Math.random() * Math.PI,
     tilt: 0,
     spin: 0,
-    confidence: (0.9 + Math.random() * 0.09).toFixed(2),
+    confidence: cls === "duck" ? "1.00" : (0.9 + Math.random() * 0.09).toFixed(2),
     born: store.now,
     onBelt: true,
     scanned: false,
@@ -204,7 +216,14 @@ function Controller({ store }) {
       item.held = true;
       item.onBelt = false;
     }
-    if (phase === "release" && item) {
+    if (phase === "release" && item && item.cls === "duck" && arm.ee.distanceTo(DUCK_PERCH) < 0.12) {
+      arm.gripTarget = 0;
+      item.held = false;
+      item.perched = true;
+      item.pos.copy(DUCK_PERCH);
+      item.rotY = 0.9; // face the camera
+      item.tilt = 0;
+    } else if (phase === "release" && item) {
       arm.gripTarget = 0;
       item.held = false;
       item.falling = true;
@@ -244,6 +263,10 @@ function Controller({ store }) {
     let onBeltCount = 0;
     for (let i = items.length - 1; i >= 0; i--) {
       const it = items[i];
+      if (it.perched) {
+        it.scale = 1;
+        continue;
+      }
       if (it.held) {
         it.pos.copy(arm.ee);
         it.rotY = arm.joints.yaw.x * -1 + arm.joints.roll.x;
@@ -315,11 +338,29 @@ function Controller({ store }) {
     const goal = arm.goal;
     const hover = store.hoverPoint;
 
+    const sendToDestination = (it) => {
+      if (it.cls === "duck") {
+        arm.placePoint.copy(DUCK_PERCH);
+        setPhase("place");
+      } else {
+        arm.dropBin = it.cls;
+        setPhase("carry");
+      }
+    };
+
     // Aim slightly ahead of items that are still moving on the belt
     const lead = (it, t) => (it.onBelt ? BELT.speed * t : 0);
 
     switch (arm.phase) {
       case "home": {
+        if (now < store.danceUntil) {
+          // Victory dance: sweep around the base and clap the gripper
+          const t = now * 3.2;
+          goal.set(Math.cos(t) * 1.0, 1.0 + Math.sin(t * 2) * 0.18, -Math.sin(t) * 1.0);
+          arm.gripTarget = Math.sin(now * 14) > 0 ? 1 : 0;
+          break;
+        }
+        if (arm.gripTarget && !arm.item) arm.gripTarget = 0;
         if (manual && store.hasHover) {
           goal.set(hover.x, 0.75, hover.z);
         } else {
@@ -327,10 +368,15 @@ function Controller({ store }) {
           goal.set(HOME.x + Math.sin(now * 0.6) * 0.05, HOME.y + Math.sin(now * 0.9) * 0.03, HOME.z);
         }
         if (!manual) {
+          // Only start a pick the arm can finish: a pick takes ~2.2 s, during which the belt
+          // carries the item ~0.6 further, and the arm's reach over the belt ends near x = 1.4.
+          // The duck goes first; otherwise take the item closest to the end of the belt.
+          const priority = (it) => (it.cls === "duck" ? 100 : 0) + it.pos.x;
           let best = null;
           for (const it of items) {
-            if (it.scanned && now - it.scanAt > 0.6 && it.onBelt && !it.falling && !it.done) {
-              if (it.pos.x > -0.6 && it.pos.x < 1.4 && (!best || it.pos.x > best.pos.x)) best = it;
+            const pickable = it.scanned && now - it.scanAt > 0.6 && it.onBelt && !it.falling && !it.done;
+            if (pickable && it.pos.x > PICK_WINDOW.from && it.pos.x < PICK_WINDOW.to) {
+              if (!best || priority(it) > priority(best)) best = it;
             }
           }
           if (best) {
@@ -342,10 +388,18 @@ function Controller({ store }) {
         break;
       }
       case "approach":
+        if (item.onBelt && item.pos.x > PICK_ABORT_X) {
+          setPhase("return"); // it got away; let it go rather than chase it off the belt
+          break;
+        }
         goal.set(item.pos.x + lead(item, 0.45), SAFE_Y, item.pos.z);
         if (arm.ee.distanceTo(goal) < 0.08) setPhase("descend");
         break;
       case "descend":
+        if (item.onBelt && item.pos.x > PICK_ABORT_X) {
+          setPhase("return");
+          break;
+        }
         goal.set(item.pos.x + lead(item, 0.12), item.pos.y, item.pos.z);
         if (arm.ee.distanceTo(goal) < 0.035 && arm.eeVel.length() < 0.6) setPhase("grip");
         break;
@@ -358,19 +412,13 @@ function Controller({ store }) {
         goal.set(arm.ee.x, SAFE_Y, arm.ee.z);
         if (Math.abs(arm.ee.y - SAFE_Y) < 0.06) {
           if (arm.manualTask) setPhase("hold");
-          else {
-            arm.dropBin = item.cls;
-            setPhase("carry");
-          }
+          else sendToDestination(item);
         }
         break;
       case "hold":
         // Carrying for the visitor: follow the cursor at travel height
         goal.set(store.hasHover ? hover.x : arm.ee.x, SAFE_Y - 0.1, store.hasHover ? hover.z : arm.ee.z);
-        if (!manual) {
-          arm.dropBin = item.cls; // visitor walked away: the autopilot finishes the job
-          setPhase("carry");
-        }
+        if (!manual) sendToDestination(item); // visitor walked away: the autopilot finishes the job
         break;
       case "carry": {
         const bin = BINS[arm.dropBin];
@@ -477,6 +525,7 @@ function Controller({ store }) {
       el.classList.toggle("is-visible", visible);
       el.classList.toggle("is-identified", identified);
       el.classList.toggle("is-hovered", store.hoverItem === it.id);
+      el.classList.toggle("is-perched", Boolean(it.perched));
       if (visible) project(it.pos, el, it.half + 0.1, true);
     }
     for (const cls of CLASS_KEYS) {
@@ -703,7 +752,7 @@ function Conveyor({ store, mats, onBeltClick }) {
 }
 
 // ---------- Camera gantry + scan line ----------
-function Scanner({ store, mats }) {
+function Scanner({ store, mats, onPoke }) {
   const line = useRef();
   const light = useRef();
   const lens = useRef();
@@ -718,7 +767,9 @@ function Scanner({ store, mats }) {
     } else {
       light.current.intensity = 0.15;
     }
-    lens.current.material = scan ? mats.ledRed : mats.lensIdle;
+    // Easter egg 2 hint: while the duck is the current clue, the camera lens blinks
+    const eggHint = document.documentElement.dataset.eggStep === "duck" && Math.sin(store.now * 6) > 0;
+    lens.current.material = scan ? mats.ledRed : eggHint ? mats.ledGreen : mats.lensIdle;
   });
 
   const postH = 1.15;
@@ -732,12 +783,19 @@ function Scanner({ store, mats }) {
       <mesh position={[SCAN_X, postH, BELT.z]} castShadow material={mats.dark}>
         <boxGeometry args={[0.1, 0.07, 1.07]} />
       </mesh>
-      <mesh position={[SCAN_X, postH - 0.14, BELT.z]} castShadow material={mats.body}>
-        <boxGeometry args={[0.2, 0.2, 0.26]} />
-      </mesh>
-      <mesh ref={lens} position={[SCAN_X, postH - 0.25, BELT.z]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.045, 0.045, 0.02, 20]} />
-      </mesh>
+      <group
+        onClick={(e) => {
+          e.stopPropagation();
+          onPoke();
+        }}
+      >
+        <mesh position={[SCAN_X, postH - 0.14, BELT.z]} castShadow material={mats.body}>
+          <boxGeometry args={[0.2, 0.2, 0.26]} />
+        </mesh>
+        <mesh ref={lens} position={[SCAN_X, postH - 0.25, BELT.z]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.045, 0.045, 0.02, 20]} />
+        </mesh>
+      </group>
       <pointLight ref={light} position={[SCAN_X, 0.8, BELT.z]} color="#f43f5e" intensity={0.15} distance={2.2} />
       <mesh ref={line} position={[SCAN_X, BELT.y + 0.004, BELT.z]} rotation={[-Math.PI / 2, 0, 0]} material={mats.scan}>
         <planeGeometry args={[0.014, BELT.width - 0.04]} />
@@ -838,6 +896,17 @@ function Item({ item, store, mats, onItemClick }) {
         if (store.hoverItem === item.id) store.hoverItem = null;
       }}
     >
+      {item.cls === "duck" && (
+        <>
+          <sphereGeometry args={[item.half, 20, 16]} />
+          <mesh position={[0.045, 0.085, 0]} castShadow material={mats.items.duck}>
+            <sphereGeometry args={[0.055, 18, 14]} />
+          </mesh>
+          <mesh position={[0.108, 0.08, 0]} rotation={[0, 0, -Math.PI / 2]} material={mats.duckBeak}>
+            <coneGeometry args={[0.022, 0.05, 12]} />
+          </mesh>
+        </>
+      )}
       {item.cls === "plastic" && <capsuleGeometry args={[0.065, h - 0.13, 6, 16]} />}
       {item.cls === "metal" && <cylinderGeometry args={[0.08, 0.08, h, 24]} />}
       {item.cls === "paper" && <boxGeometry args={[0.2, h, 0.16]} />}
@@ -861,10 +930,12 @@ function Scene({ store, handlers }) {
       bin: new THREE.MeshStandardMaterial({ color: "#16211d", roughness: 0.7, metalness: 0.3, transparent: true, opacity: 0.88 }),
       binFloor: new THREE.MeshStandardMaterial({ color: "#0e1513", roughness: 0.9 }),
       floor: new THREE.MeshStandardMaterial({ color: "#0c1412", roughness: 0.95 }),
+      duckBeak: new THREE.MeshStandardMaterial({ color: "#f08a24", roughness: 0.5 }),
       items: {
         plastic: new THREE.MeshPhysicalMaterial({ color: "#34d399", roughness: 0.15, metalness: 0, transmission: 0.35, thickness: 0.3, transparent: true, opacity: 0.9 }),
         metal: new THREE.MeshStandardMaterial({ color: "#c3ccc8", roughness: 0.25, metalness: 0.95 }),
         paper: new THREE.MeshStandardMaterial({ color: "#b39f78", roughness: 0.95, metalness: 0 }),
+        duck: new THREE.MeshStandardMaterial({ color: "#f5c542", roughness: 0.35, metalness: 0 }),
       },
     }),
     []
@@ -904,7 +975,7 @@ function Scene({ store, handlers }) {
       <Arm store={store} mats={mats} />
       <HoverReticle store={store} mats={mats} />
       <Conveyor store={store} mats={mats} onBeltClick={handlers.onBeltClick} />
-      <Scanner store={store} mats={mats} />
+      <Scanner store={store} mats={mats} onPoke={handlers.onScannerPoke} />
       {CLASS_KEYS.map((cls) => (
         <Bin key={cls} cls={cls} store={store} mats={mats} onBinClick={handlers.onBinClick} />
       ))}
@@ -956,6 +1027,17 @@ export default function RoboticCell() {
         store.arm.manualTask = true;
         store.arm.dropBin = null;
         store.setPhase?.("approach");
+        redraw();
+      },
+      onScannerPoke: () => {
+        touch();
+        const now = store.now;
+        store.scannerPokes = store.scannerPokes.filter((t) => now - t < 2).concat(now);
+        if (store.scannerPokes.length < 3) return;
+        store.scannerPokes = [];
+        if (store.items.some((it) => it.cls === "duck")) return; // one duck at a time
+        spawnItem(store, undefined, "duck");
+        foundEgg("duck", "Rubber duck deployed. Watch the arm promote it to senior debugger.");
         redraw();
       },
       onBinClick: (cls) => {
@@ -1041,6 +1123,11 @@ export default function RoboticCell() {
     vp.addEventListener("pointerleave", onLeave);
     vp.addEventListener("pointerdown", onDown);
 
+    const onKonami = () => {
+      store.danceUntil = store.now + 3.2;
+    };
+    window.addEventListener("portfolio:konami", onKonami);
+
     const onKey = (e) => {
       if (e.key === " " || e.key === "Enter") {
         e.preventDefault();
@@ -1054,6 +1141,7 @@ export default function RoboticCell() {
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("pointermove", onPageMove);
+      window.removeEventListener("portfolio:konami", onKonami);
       vp.removeEventListener("pointerenter", onEnter);
       vp.removeEventListener("pointermove", onMove);
       vp.removeEventListener("pointerleave", onLeave);
@@ -1099,7 +1187,8 @@ export default function RoboticCell() {
             >
               <span className="cell-label-scan">scanning</span>
               <span className="cell-label-cls">
-                {CLASSES[item.cls].label} <b>{item.confidence}</b>
+                {classInfo(item.cls).label} <b>{item.confidence}</b>
+                {item.cls === "duck" && <span className="cell-label-role"> · senior debugger</span>}
               </span>
             </div>
           ))}

@@ -82,10 +82,20 @@ CREATE TABLE IF NOT EXISTS timeline_events (
     description TEXT NOT NULL,
     year VARCHAR(100) NOT NULL,
     type VARCHAR(50) DEFAULT 'startup', -- 'startup', 'statistics', 'education', 'research', 'career'
+    -- Git-graph metadata: a side branch starts at its "checkout" milestone and rejoins
+    -- main at its "merge" milestone. details = JSON [{label, items: [{lead, text}]}].
+    branch VARCHAR(100),
+    branch_event VARCHAR(20),
+    details TEXT NOT NULL DEFAULT '[]',
     sort_order INT DEFAULT 0,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Upgrade databases created before the git-graph timeline
+ALTER TABLE timeline_events ADD COLUMN IF NOT EXISTS branch VARCHAR(100);
+ALTER TABLE timeline_events ADD COLUMN IF NOT EXISTS branch_event VARCHAR(20);
+ALTER TABLE timeline_events ADD COLUMN IF NOT EXISTS details TEXT NOT NULL DEFAULT '[]';
 
 -- Tech Stack
 CREATE TABLE IF NOT EXISTS tech_stack (

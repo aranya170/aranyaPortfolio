@@ -52,8 +52,9 @@ export default function SettingsSector() {
       setAlert({ type: "error", text: "New passwords do not match." });
       return;
     }
-    if (passwords.newPassword.length < 4) {
-      setAlert({ type: "error", text: "Password must be at least 4 characters." });
+    // Matches the backend's minimum
+    if (passwords.newPassword.length < 8) {
+      setAlert({ type: "error", text: "Password must be at least 8 characters." });
       return;
     }
     setSavingPassword(true);

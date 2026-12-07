@@ -3,6 +3,8 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "../styles/TechStack.css";
 import { usePortfolio } from "../context/PortfolioContext";
+import { foundEgg } from "./EasterEggs";
+import { makeMultiClick, replayClass } from "./tripleClick";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,6 +26,14 @@ export default function TechStack() {
   const techStackData = portfolio.techStack;
 
   const techStackRef = useRef(null);
+
+  // Easter egg 5: three clicks on the Python tile
+  const onPythonClick = useRef(
+    makeMultiClick((e) => {
+      replayClass(e.currentTarget, "egg-bounce");
+      foundEgg("python", "SyntaxError: excessive enthusiasm. Python is my favourite, in case that wasn't obvious.");
+    })
+  ).current;
   const [siIcons, setSiIcons] = useState(null);
 
   // react-icons/si holds thousands of icons; load it as a separate chunk
@@ -126,6 +136,8 @@ export default function TechStack() {
           <div
             key={tool.name}
             className="tech-icon-container"
+            data-tech={tool.name.toLowerCase()}
+            onClick={tool.name.toLowerCase() === "python" ? onPythonClick : undefined}
             onMouseEnter={(e) => handleIconHover(e, true)}
             onMouseLeave={(e) => handleIconHover(e, false)}
           >

@@ -1,0 +1,719 @@
+{
+  "siteProfile": {
+    "greeting": "Hi there! I'm ",
+    "name": "Aranya Kishor Das",
+    "subtitle": "Software Engineer & AI Researcher",
+    "subtitle_suffix": "who teaches robots to sort trash.",
+    "description": "By day I lead a software team at ChargeMe, building EV charging infrastructure for Bangladesh. By night I train neural networks, wrangle robots and occasionally let them win. Scroll carefully: this site has a few surprises.",
+    "cv_url": "/assets/My_CV.pdf",
+    "show_robot": true,
+    "show_stars": true
+  },
+  "about": {
+    "title": "About Me",
+    "profile_image": "/assets/Aranya Kishor Das.png",
+    "paragraphs": [
+      "I'm Aranya. In Class 8 I started taking RC cars apart to see how they worked, found <strong>Arduino and ESP boards</strong>, and have been wiring things to other things ever since.",
+      "I studied <strong>Computer Science and Engineering at United International University</strong>. (Yes, there were 19 admission offers from the USA and Switzerland. No, I don't bring it up. Much.)",
+      "My research is in <strong>deep learning and computer vision</strong>: lately, teaching models to find trash in canals and water in satellite photos. It's more glamorous than it sounds. I also built <strong>RoboNeT</strong>, Bangladesh's first open-source robotics and IoT learning repository, and ran the <strong>UIU Robotics Club</strong> as President.",
+      "These days I lead a software team at <strong>ChargeMe</strong>. Off the clock: video games, interior-design rabbit holes, and gadgets I absolutely, definitely needed."
+    ],
+    "timeline_link_text": "Read the commit history",
+    "contact_button_text": "Get in touch"
+  },
+  "projects": {
+    "Research": [
+      {
+        "category": "Research",
+        "name": "RoboNeT - Robotics, Networking, IoT & Data Communication Repository",
+        "image": "/assets/research/robonet-repository.png",
+        "github": "https://github.com/FahimHafiz/RoboNeT-Robotics-Network-IoT-Repository.git",
+        "website": null,
+        "medium": null,
+        "tableau": null,
+        "dataset": null,
+        "tags": [
+          "Autonomous",
+          "Robotics",
+          "IoT",
+          "Data Communication"
+        ],
+        "sort_order": 1,
+        "files": [
+          {
+            "name": "README.md",
+            "type": "info",
+            "content": "I led the development of RoboNeT as its highest contributor and Undergraduate Assistant of United International University, establishing Bangladesh’s first-ever open-source repository dedicated to robotics learning. This comprehensive platform centralizes resources for robotics, networking, IoT, and data communication to empower the country's next generation of engineers and researchers.",
+            "language": "markdown",
+            "sort_order": 1
+          },
+          {
+            "name": "RoboNeT-Robotics-Network-IoT-Repository",
+            "type": "notebook",
+            "content": "https://prettyhub.vercel.app/FahimHafiz/RoboNeT-Robotics-Network-IoT-Repository",
+            "language": "Robotics, Networking, IoT & Data Communication",
+            "sort_order": 2
+          }
+        ]
+      },
+      {
+        "category": "Research",
+        "name": "A Multiclass Image Segmentation Dataset for Waste in Urban Water Bodies of Bangladesh",
+        "image": "/assets/research/wastesegcluster.png",
+        "github": null,
+        "website": null,
+        "medium": null,
+        "tableau": null,
+        "dataset": null,
+        "tags": [
+          "Pandas",
+          "Numpy",
+          "Matplotlib"
+        ],
+        "sort_order": 2,
+        "files": [
+          {
+            "name": "README.md",
+            "type": "info",
+            "content": "In Bangladesh, inadequate waste management in canals, lakes, and ponds presents significant environmental and public health challenges. Addressing these issues requires implementing automated monitoring systems. However, the creation of such systems is hindered by the lack of datasets containing real-world waste in unconstrained, complex environments. The proposed WasteSegCluster dataset consists of annotated waste images collected from a variety of water-based environments in Dhaka, Bangladesh. It contains 1,947 images, with nearly 3,900 instances belonging to 4 categories of Composite_Rubber_Textile, Organic, Paper, and Plastic, all annotated using polygon-based masks and released in COCO format to support object detection, instance segmentation and classification problems. The dataset is divided into training (70%), validation (20%), and testing (10%) subsets using stratified sampling. The dataset was evaluated using multiple models. Mask R-CNN achieves an accuracy of 0.90 for instance segmentation, while EfficientNetV2-M and Vision Transformer achieve classification accuracies of 0.92 and 0.89 respectively. These results indicate that the dataset supports model development and evaluation across different architectures.",
+            "language": "markdown",
+            "sort_order": 1
+          }
+        ]
+      },
+      {
+        "category": "Research",
+        "name": "BDWaterSurfaceSet: A Satellite Imagery Dataset for Surface Water Body Segmentation Across Diverse Aquatic Environments",
+        "image": "/assets/research/bdwatersurfaceset.png",
+        "github": null,
+        "website": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7286437",
+        "medium": null,
+        "tableau": null,
+        "dataset": null,
+        "tags": [
+          "Pandas",
+          "Latex",
+          "Matplotlib"
+        ],
+        "sort_order": 3,
+        "files": [
+          {
+            "name": "README.md",
+            "type": "info",
+            "content": "This data article describes the BDWaterSurfaceSet dataset, a collection of satellite imagery for detecting inland water surfaces in Bangladesh. The dataset comprises 3,115 satellite images and 10,142 region-level samples, including 7,112 water-surface and 3,030 non-water-surface regions. Data extraction follows a multi-stage pipeline in which raw satellite images are converted into region crops via binary mask extraction with stratified partitioning to prevent data leakage. A 70/20/10 image-level split is applied across training, validation, and test sets (2180, 623 and 312 images respectively). Four pretrained models were benchmarked for binary classification: ViT-Base-Patch16-224 achieved 0.9991 accuracy (0.9983 precision, 0.9994 recall, 0.9989 F1), DeiT-Base-Patch16-224 achieved 0.9991 accuracy (0.9983 precision, 0.9994 recall, 0.9989 F1), Swin-Tiny-Patch4-Window7-224 achieved 0.9973 accuracy (0.9961 precision, 0.9971 recall, 0.9966 F1), and ConvNeXt-Tiny achieved 0.9982 accuracy (0.9967 precision, 0.9988 recall, 0.9977 F1). The dataset is released in COCO segmentation format with companion annotation files, enabling direct use with standard data loaders for segmentation and classification tasks.",
+            "language": "markdown",
+            "sort_order": 1
+          }
+        ]
+      }
+    ],
+    "Hardware": [
+      {
+        "category": "Hardware",
+        "name": "Delta Arm",
+        "image": "/assets/Hardware5.jpg",
+        "github": null,
+        "website": null,
+        "medium": null,
+        "tableau": null,
+        "dataset": null,
+        "tags": [
+          "Arduino",
+          "Inverse Kinematics",
+          "Parallel Robotics",
+          "3D Printing"
+        ],
+        "sort_order": 4,
+        "files": [
+          {
+            "name": "README.md",
+            "type": "info",
+            "content": "Developed a high-speed Delta parallel robot designed for rapid assembly and precision sorting. Utilizing a parallel kinematic geometry, I synchronized three motors to control spatial coordinates via complex inverse kinematics. This design ensures the end-effector remains stable and parallel to the work surface, enabling high-acceleration movements and exceptional repeatability.",
+            "language": "markdown",
+            "sort_order": 1
+          }
+        ]
+      },
+      {
+        "category": "Hardware",
+        "name": "Scara Arm",
+        "image": "/assets/Hardware4.jpeg",
+        "github": null,
+        "website": null,
+        "medium": null,
+        "tableau": null,
+        "dataset": null,
+        "tags": [
+          "Arduino Nano",
+          "3D Design",
+          "Kinematics"
+        ],
+        "sort_order": 5,
+        "files": [
+          {
+            "name": "README.md",
+            "type": "info",
+            "content": "Designed and prototyped a 4-axis SCARA robotic arm utilizing 3D-printed components and an Arduino Nano. The project focuses on high-precision movement for automated pick-and-place tasks. I implemented the kinematics logic to control joint rotations, ensuring smooth trajectories while optimizing the arm’s reach and payload stability.",
+            "language": "markdown",
+            "sort_order": 1
+          }
+        ]
+      },
+      {
+        "category": "Hardware",
+        "name": "Autonomous Field Bot",
+        "image": "/assets/hardware/autonomous-field-bot.png",
+        "github": null,
+        "website": null,
+        "medium": null,
+        "tableau": null,
+        "dataset": null,
+        "tags": [],
+        "sort_order": 6,
+        "files": [
+          {
+            "name": "README.md",
+            "type": "info",
+            "content": "This is an autonomous field bot that can autonomously navigate through open spaces and survey an area for an user defined task.",
+            "language": "markdown",
+            "sort_order": 1
+          }
+        ]
+      },
+      {
+        "category": "Hardware",
+        "name": "IoT-Based Smart Bus Tracking System",
+        "image": "/assets/Hardware1.png",
+        "github": "https://github.com/aranya170/Shuttle-Bus-Tracking-System",
+        "website": null,
+        "medium": null,
+        "tableau": null,
+        "dataset": null,
+        "tags": [
+          "Arduino",
+          "ESP 32",
+          "LDR",
+          "GPS Module"
+        ],
+        "sort_order": 9,
+        "files": [
+          {
+            "name": "README.md",
+            "type": "info",
+            "content": "This project is a comprehensive Shuttle Bus Tracking and Monitoring System developed for a university-level IoT and embedded systems project. The system combines multiple sensors and technologies to ensure real-time location tracking, passenger queue monitoring, environmental sensing, and safety alerts for shuttle operations on campus.",
+            "language": "markdown",
+            "sort_order": 1
+          }
+        ]
+      },
+      {
+        "category": "Hardware",
+        "name": "Smart Voting Machine",
+        "image": "/assets/Hardware2.jpg",
+        "github": null,
+        "website": null,
+        "medium": null,
+        "tableau": null,
+        "dataset": null,
+        "tags": [
+          "Arduino",
+          "i2C",
+          "Buzzer",
+          "Laser"
+        ],
+        "sort_order": 12,
+        "files": [
+          {
+            "name": "README.md",
+            "type": "info",
+            "content": "Designed and fabricated an IoT-enabled smart voting machine ensuring biometric authentication, tamper-evident vote logging, and real-time tabulation using embedded microcontrollers.",
+            "language": "markdown",
+            "sort_order": 1
+          }
+        ]
+      }
+    ],
+    "Software": [
+      {
+        "category": "Software",
+        "name": "UIU Robotics",
+        "image": "/assets/uiu_robotics.png",
+        "github": "https://github.com/aranya170/UIURC.git",
+        "website": "https://robotics.uiu.ac.bd/",
+        "medium": null,
+        "tableau": null,
+        "dataset": null,
+        "tags": [
+          "Tailwind CSS",
+          "Laravel",
+          "UI/UX Design",
+          "PHP"
+        ],
+        "sort_order": 7,
+        "files": [
+          {
+            "name": "UIU Robotics Website",
+            "type": "notebook",
+            "content": "https://robotics.uiu.ac.bd/",
+            "language": "robotics.uiu.ac.bd",
+            "sort_order": 1
+          },
+          {
+            "name": "README.md",
+            "type": "info",
+            "content": "Initiated, designed, and implemented the official full-stack website for UIU Robotics. I handled the entire lifecycle from initial prototyping to final deployment. The platform serves as a central hub for club members, showcasing robotics projects, managing events, and fostering innovation within the university community.",
+            "language": "markdown",
+            "sort_order": 2
+          }
+        ]
+      },
+      {
+        "category": "Software",
+        "name": "Dacca Delights",
+        "image": "/assets/daccadelights.png",
+        "github": "https://github.com/aranya170/DaccaDelights.git",
+        "website": "https://daccadelights.com/",
+        "medium": null,
+        "tableau": null,
+        "dataset": null,
+        "tags": [
+          "MySQL",
+          "Tailwind CSS",
+          "PHP"
+        ],
+        "sort_order": 8,
+        "files": [
+          {
+            "name": "Dacca Delights Website",
+            "type": "notebook",
+            "content": "https://daccadelights.com/",
+            "language": "daccadelights.com",
+            "sort_order": 1
+          },
+          {
+            "name": "README.md",
+            "type": "info",
+            "content": "A full-stack e-commerce platform developed for a bakery shop. This freelance project involved designing an intuitive frontend and a robust backend to manage orders, inventory, and customer interactions. Hosted at daccadelights.com, the site provides a seamless shopping experience for high-quality baked goods.",
+            "language": "markdown",
+            "sort_order": 2
+          }
+        ]
+      },
+      {
+        "category": "Software",
+        "name": "Peer Pie",
+        "image": "/assets/peerpie.png",
+        "github": "https://github.com/aranya170/Peer_Pie/tree/main",
+        "website": null,
+        "medium": null,
+        "tableau": null,
+        "dataset": null,
+        "tags": [
+          "JAVA",
+          "MySQL",
+          "CSS"
+        ],
+        "sort_order": 10,
+        "files": [
+          {
+            "name": "README.md",
+            "type": "info",
+            "content": "Connecting learners, expanding horizons. Peer Pie is a platform designed to connect students with peers who share similar interests, enabling them to collaborate on projects, share knowledge, and learn from each other. The platform aims to foster a community of learners who can support and motivate one another in their academic journeys.",
+            "language": "markdown",
+            "sort_order": 1
+          }
+        ]
+      },
+      {
+        "category": "Software",
+        "name": "DirectEdge",
+        "image": "/assets/directedge.png",
+        "github": "https://github.com/aranya170/DirectEdge",
+        "website": null,
+        "medium": null,
+        "tableau": null,
+        "dataset": null,
+        "tags": [
+          "Computer Vision",
+          "Deep Learning",
+          "Python",
+          "Tailwind CSS",
+          "React"
+        ],
+        "sort_order": 11,
+        "files": [
+          {
+            "name": "README.md",
+            "type": "info",
+            "content": "DirectEdge revolutionizes sourcing by connecting businesses directly with farmers, streamlining distribution for fresher, sustainable goods. As an all-in-one solution, we manage procurement through delivery via a transparent supply chain. We’ve integrated a compact, user-friendly POS and ERP system alongside advanced demand forecasting to optimize efficiency. By eliminating intermediaries, we ensure competitive pricing for businesses and fair compensation for farmers. Join us in building a smarter, data-driven, and sustainable food system.",
+            "language": "markdown",
+            "sort_order": 1
+          }
+        ]
+      },
+      {
+        "category": "Software",
+        "name": "Kairos",
+        "image": "/assets/kairos.png",
+        "github": "https://github.com/aranya170/Kairos",
+        "website": null,
+        "medium": null,
+        "tableau": null,
+        "dataset": null,
+        "tags": [
+          "MySQL",
+          "Bootstrap",
+          "PHP",
+          "JavaScript"
+        ],
+        "sort_order": 13,
+        "files": [
+          {
+            "name": "README.md",
+            "type": "info",
+            "content": "Kairos functions as a supportive system meticulously crafted to facilitate personal growth and development. Our primary objective revolves around fostering the cultivation of positive habits, furnishing users with effective tools for life tracking, and aiding in the eradication of detrimental behaviors, notably procrastination.",
+            "language": "markdown",
+            "sort_order": 1
+          }
+        ]
+      }
+    ]
+  },
+  "experiences": [
+    {
+      "company": "ChargeMe",
+      "job_title": "Software Engineer (Team Lead)",
+      "duration": "Nov 2026 - Present",
+      "descriptions": [
+        "Develop charging station infrastructure in Bangladesh.",
+        "Build mobile application for easier accessibility for EV."
+      ],
+      "sort_order": 1
+    },
+    {
+      "company": "United International University",
+      "job_title": "Undergraduate Assistant",
+      "duration": "Feb 2024 - Present",
+      "descriptions": [
+        "Served as an Undergraduate Assistant under Professor Dr. Mohammad Nurul Huda.",
+        "Created RoboNeT, the first-ever open-source robotics, networking, IoT & data communication repository in Bangladesh.",
+        "Facilitated hands-on labs and mentoring for students in robotics and embedded systems."
+      ],
+      "sort_order": 2
+    },
+    {
+      "company": "UIU Robotics Club",
+      "job_title": "President",
+      "duration": "Dec 2024 - Present",
+      "descriptions": [
+        "Strategic Leadership: Directing the organization's overarching strategy, operations, and corporate partnerships to drive success in national competitions.",
+        "Team Mentorship: Actively mentoring sub-team leads across the Software, Hardware, and R&D divisions.",
+        "Technical Training: Planning and executing advanced technical training series, such as \"RoboNeT in Practice.\"",
+        "Financial & Corporate Management: Managing comprehensive finances and securing corporate sponsorships.",
+        "Event Oversight: Directing the execution of large-scale initiatives, including CSE Fest, the Global Robotics and Innovation Competition, and the World Robot Olympiad."
+      ],
+      "sort_order": 3
+    },
+    {
+      "company": "Self-Employed",
+      "job_title": "Freelance Full-Stack Developer",
+      "duration": "Jan 2024 - Aug 2026",
+      "descriptions": [
+        "Built custom web apps and e-commerce platforms using Tailwind CSS, PHP, React, and MySQL.",
+        "Delivered end-to-end commercial solutions such as Dacca Delights bakery platform."
+      ],
+      "sort_order": 16
+    }
+  ],
+  "timeline": [
+    {
+      "title": "Hello, hardware",
+      "description": "Class 8. RC cars came apart to see how they worked; Arduino and ESP boards went in. The first LED blinked and that was that.",
+      "year": "2015",
+      "type": "idea",
+      "branch": null,
+      "branch_event": null,
+      "details": [],
+      "sort_order": 1
+    },
+    {
+      "title": "Every hobby, all at once",
+      "description": "Competitive programming, web development, graphic design, video editing. Dependencies unresolved, sleep deprecated.",
+      "year": "2015 - 2019",
+      "type": "career",
+      "branch": null,
+      "branch_event": null,
+      "details": [],
+      "sort_order": 2
+    },
+    {
+      "title": "19 offers, one checkout",
+      "description": "Admission offers from universities across the USA and Switzerland. Checked out a branch at United International University instead: BSc in CSE.",
+      "year": "2021",
+      "type": "education",
+      "branch": "campus",
+      "branch_event": "checkout",
+      "details": [],
+      "sort_order": 3
+    },
+    {
+      "title": "Undergraduate Research Assistant",
+      "description": "Joined Dr. Mohammad Nurul Huda's lab. Built RoboNeT and talked 50+ students through \"but it worked yesterday\". Still running in the background.",
+      "year": "Feb 2024 - Present",
+      "type": "research",
+      "branch": null,
+      "branch_event": null,
+      "details": [],
+      "sort_order": 4
+    },
+    {
+      "title": "President, UIU Robotics Club",
+      "description": "100+ members, national competitions and a soldering-iron count nobody can verify. Most merge conflicts are human now.",
+      "year": "Dec 2024 - Present",
+      "type": "startup",
+      "branch": null,
+      "branch_event": null,
+      "details": [],
+      "sort_order": 5
+    },
+    {
+      "title": "Graduated from UIU",
+      "description": "BSc in Computer Science and Engineering. Five years of labs, robots and deadlines, squashed into one merge commit.",
+      "year": "2026",
+      "type": "education",
+      "branch": "campus",
+      "branch_event": "merge",
+      "details": [
+        {
+          "label": "Research",
+          "items": [
+            {
+              "lead": "RoboNeT",
+              "text": "Bangladesh's first open-source robotics, networking & IoT learning repository. Stars welcome; solder burns not covered."
+            },
+            {
+              "lead": "Datasets",
+              "text": "Co-authored WasteSegCluster and BDWaterSurfaceSet. Somebody had to label all those pixels."
+            }
+          ]
+        },
+        {
+          "label": "Competitions",
+          "items": [
+            {
+              "lead": "",
+              "text": "5+ awards in national technical contests. The trophies need dusting; I need sleep."
+            },
+            {
+              "lead": "World Robot Olympiad 2026",
+              "text": "Judge. The hardest part was not asking \"have you tried turning it off and on again?\""
+            }
+          ]
+        },
+        {
+          "label": "Co-curricular",
+          "items": [
+            {
+              "lead": "UIU Robotics Club",
+              "text": "Executive Member in 2023, Vice President in 2024. The presidency earned its own branch."
+            },
+            {
+              "lead": "Events",
+              "text": "Ran CSE Fest and the Global Robotics and Innovation Competition. Event logistics: distributed systems where the nodes argue back."
+            }
+          ]
+        },
+        {
+          "label": "Teaching",
+          "items": [
+            {
+              "lead": "",
+              "text": "Teaching Assistant for IoT & Robotics."
+            },
+            {
+              "lead": "",
+              "text": "Mentored 50+ students in neural networks and embedded systems. Their LEDs mostly blink on purpose now."
+            }
+          ]
+        }
+      ],
+      "sort_order": 6
+    },
+    {
+      "title": "Software Engineer (Team Lead), ChargeMe",
+      "description": "Leading the team building EV charging infrastructure for Bangladesh, plus the app that goes with it. Battery anxiety is now a professional concern.",
+      "year": "Nov 2026 - Present",
+      "type": "career",
+      "branch": null,
+      "branch_event": null,
+      "details": [],
+      "sort_order": 7
+    }
+  ],
+  "techStack": [
+    {
+      "name": "Python",
+      "category": "Language",
+      "icon_name": "SiPython",
+      "color": "#3776AB",
+      "sort_order": 1
+    },
+    {
+      "name": "C++",
+      "category": "Language",
+      "icon_name": "SiCplusplus",
+      "color": "#00599C",
+      "sort_order": 2
+    },
+    {
+      "name": "JavaScript",
+      "category": "Language",
+      "icon_name": "SiJavascript",
+      "color": "#F7DF1E",
+      "sort_order": 3
+    },
+    {
+      "name": "PHP",
+      "category": "Language",
+      "icon_name": "SiPhp",
+      "color": "#777BB4",
+      "sort_order": 4
+    },
+    {
+      "name": "React",
+      "category": "Frontend",
+      "icon_name": "SiReact",
+      "color": "#61DAFB",
+      "sort_order": 5
+    },
+    {
+      "name": "Tailwind CSS",
+      "category": "Frontend",
+      "icon_name": "SiTailwindcss",
+      "color": "#06B6D4",
+      "sort_order": 6
+    },
+    {
+      "name": "Node.js",
+      "category": "Backend",
+      "icon_name": "SiNodedotjs",
+      "color": "#339933",
+      "sort_order": 7
+    },
+    {
+      "name": "PostgreSQL",
+      "category": "Database",
+      "icon_name": "SiPostgresql",
+      "color": "#4169E1",
+      "sort_order": 8
+    },
+    {
+      "name": "MySQL",
+      "category": "Database",
+      "icon_name": "SiMysql",
+      "color": "#4479A1",
+      "sort_order": 9
+    },
+    {
+      "name": "PyTorch",
+      "category": "AI/ML",
+      "icon_name": "SiPytorch",
+      "color": "#EE4C2C",
+      "sort_order": 10
+    },
+    {
+      "name": "TensorFlow",
+      "category": "AI/ML",
+      "icon_name": "SiTensorflow",
+      "color": "#FF6F00",
+      "sort_order": 11
+    },
+    {
+      "name": "OpenCV",
+      "category": "AI/ML",
+      "icon_name": "SiOpencv",
+      "color": "#5C3EE8",
+      "sort_order": 12
+    },
+    {
+      "name": "Pandas",
+      "category": "AI/ML",
+      "icon_name": "SiPandas",
+      "color": "#150458",
+      "sort_order": 13
+    },
+    {
+      "name": "NumPy",
+      "category": "AI/ML",
+      "icon_name": "SiNumpy",
+      "color": "#013243",
+      "sort_order": 14
+    },
+    {
+      "name": "Scikit-Learn",
+      "category": "AI/ML",
+      "icon_name": "SiScikitlearn",
+      "color": "#F7931E",
+      "sort_order": 15
+    },
+    {
+      "name": "ROS",
+      "category": "Robotics",
+      "icon_name": "SiRos",
+      "color": "#22314E",
+      "sort_order": 16
+    },
+    {
+      "name": "Arduino",
+      "category": "Robotics",
+      "icon_name": "SiArduino",
+      "color": "#00979D",
+      "sort_order": 17
+    },
+    {
+      "name": "Raspberry Pi",
+      "category": "Robotics",
+      "icon_name": "SiRaspberrypi",
+      "color": "#A22846",
+      "sort_order": 18
+    },
+    {
+      "name": "Git",
+      "category": "Tools",
+      "icon_name": "SiGit",
+      "color": "#F05032",
+      "sort_order": 19
+    },
+    {
+      "name": "GitHub",
+      "category": "Tools",
+      "icon_name": "SiGithub",
+      "color": "#181717",
+      "sort_order": 20
+    },
+    {
+      "name": "Docker",
+      "category": "Tools",
+      "icon_name": "SiDocker",
+      "color": "#2496ED",
+      "sort_order": 21
+    },
+    {
+      "name": "Tableau",
+      "category": "Data Viz",
+      "icon_name": "SiTableau",
+      "color": "#E97627",
+      "sort_order": 22
+    }
+  ],
+  "settings": {
+    "socials": {
+      "github": "https://github.com/aranya170",
+      "linkedin": "https://www.linkedin.com/in/aranya170",
+      "email": "aranya.akd@gmail.com"
+    },
+    "footer": {
+      "copyrightText": "© {year} Aranya Kishor Das. Built with React, Three.js and an irresponsible amount of cha."
+    }
+  }
+}

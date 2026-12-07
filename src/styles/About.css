@@ -52,9 +52,10 @@
   background: var(--primary-bright);
 }
 
-.highlight {
+.highlight,
+.about-description strong {
   color: var(--green-bright);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .resume-button {

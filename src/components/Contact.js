@@ -228,10 +228,9 @@ export default function Contact() {
       </div>
       <div className="contact-intro">
         <p>
-          I’m currently exploring research and leadership opportunities in AI
-          and Robotics. I'm always open to connecting with like-minded
-          professionals, researchers, or collaborators. If you have a project or
-          role in mind, I’d love to hear from you!
+          Research collaboration, a robot that won't stop spinning, or a role
+          you think I'd be good at? My inbox is open, and I reply faster than
+          my code compiles.
         </p>
       </div>
       <div className="contact-container">
@@ -305,8 +304,8 @@ export default function Contact() {
           style={{ display: "none" }}
         >
           <Icon name="CheckCircle" className="success-icon" />
-          <h3>Thank you for reaching out.</h3>
-          <p>I'll get back to you soon.</p>
+          <h3>Message delivered.</h3>
+          <p>Unlike my first pull requests, this one went through on the first try. I'll reply soon.</p>
           <button className="reset-btn" onClick={handleReset}>
             Send Another Message
           </button>

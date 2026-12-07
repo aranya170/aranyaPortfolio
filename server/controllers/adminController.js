@@ -66,9 +66,9 @@ exports.updateSiteProfile = async (req, res) => {
       const check = await pool.query("SELECT id FROM site_profile LIMIT 1");
       if (check.rows.length > 0) {
         await pool.query(
-          `UPDATE site_profile 
-           SET greeting = $1, name = $2, subtitle = $3, subtitle_suffix = $4, description = $5, 
-               cv_url = $6, show_robot = $7, show_stars = $8, updated_at = NOW() 
+          `UPDATE site_profile
+           SET greeting = $1, name = $2, subtitle = $3, subtitle_suffix = $4, description = $5,
+               cv_url = $6, show_robot = $7, show_stars = $8, updated_at = NOW()
            WHERE id = $9`,
           [greeting, name, subtitle, subtitle_suffix, description, cv_url, show_robot, show_stars, check.rows[0].id]
         );
@@ -102,8 +102,8 @@ exports.updateAbout = async (req, res) => {
       const check = await pool.query("SELECT id FROM about_section LIMIT 1");
       if (check.rows.length > 0) {
         await pool.query(
-          `UPDATE about_section 
-           SET title = $1, profile_image = $2, paragraphs = $3, timeline_link_text = $4, contact_button_text = $5, updated_at = NOW() 
+          `UPDATE about_section
+           SET title = $1, profile_image = $2, paragraphs = $3, timeline_link_text = $4, contact_button_text = $5, updated_at = NOW()
            WHERE id = $6`,
           [title, profile_image, parasJson, timeline_link_text, contact_button_text, check.rows[0].id]
         );
@@ -250,8 +250,8 @@ exports.updateProject = async (req, res) => {
 
     if (pool && (await testConnection())) {
       await pool.query(
-        `UPDATE projects 
-         SET category = $1, name = $2, image = $3, github = $4, website = $5, medium = $6, tableau = $7, dataset = $8, tags = $9, sort_order = $10, updated_at = NOW() 
+        `UPDATE projects
+         SET category = $1, name = $2, image = $3, github = $4, website = $5, medium = $6, tableau = $7, dataset = $8, tags = $9, sort_order = $10, updated_at = NOW()
          WHERE id = $11`,
         [category, name, image, github, website, medium || "", tableau || "", dataset || "", tagsJson, sort_order || 0, id]
       );
@@ -359,8 +359,8 @@ exports.updateExperience = async (req, res) => {
     const descsJson = JSON.stringify(descriptions || []);
     if (pool && (await testConnection())) {
       await pool.query(
-        `UPDATE experiences 
-         SET company = $1, job_title = $2, duration = $3, descriptions = $4, sort_order = $5, updated_at = NOW() 
+        `UPDATE experiences
+         SET company = $1, job_title = $2, duration = $3, descriptions = $4, sort_order = $5, updated_at = NOW()
          WHERE id = $6`,
         [company, job_title, duration, descsJson, sort_order || 0, id]
       );
@@ -399,11 +399,50 @@ exports.deleteExperience = async (req, res) => {
 };
 
 // ==================== 5. TIMELINE CRUD ====================
+// Git-graph fields: branch name, whether this milestone opens ("checkout") or closes
+// ("merge") that branch, and grouped sub-commits. Everything is trimmed and capped.
+const BRANCH_EVENTS = ["checkout", "merge"];
+function timelineMeta(body) {
+  const branch = String(body.branch || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9,\- ]/g, "")
+    .replace(/\s*,\s*/g, ",")
+    .trim()
+    .slice(0, 100);
+  const branchEvent = BRANCH_EVENTS.includes(body.branch_event) ? body.branch_event : null;
+  let details = body.details;
+  if (typeof details === "string") {
+    try {
+      details = JSON.parse(details);
+    } catch (e) {
+      details = [];
+    }
+  }
+  details = (Array.isArray(details) ? details : []).slice(0, 12).map((group) => ({
+    label: String(group?.label || "").slice(0, 80),
+    items: (Array.isArray(group?.items) ? group.items : []).slice(0, 20).map((item) => ({
+      lead: String(item?.lead || "").slice(0, 120),
+      text: String(item?.text || "").slice(0, 600),
+    })),
+  }));
+  return { branch: branch || null, branch_event: branch ? branchEvent : null, details };
+}
+
+const withParsedDetails = (row) => {
+  let details = row.details;
+  try {
+    details = typeof details === "string" ? JSON.parse(details) : details;
+  } catch (e) {
+    details = [];
+  }
+  return { ...row, details: Array.isArray(details) ? details : [] };
+};
+
 exports.getTimeline = async (req, res) => {
   try {
     if (pool && (await testConnection())) {
       const result = await pool.query("SELECT * FROM timeline_events ORDER BY sort_order ASC, id ASC");
-      return res.json({ success: true, data: result.rows });
+      return res.json({ success: true, data: result.rows.map(withParsedDetails) });
     }
     const store = getFallbackStore();
     return res.json({ success: true, data: store.timeline || [] });
@@ -414,15 +453,16 @@ exports.getTimeline = async (req, res) => {
 
 exports.createTimelineEvent = async (req, res) => {
   const { title, description, year, type, sort_order } = req.body;
+  const meta = timelineMeta(req.body);
   try {
     let newItem = null;
     if (pool && (await testConnection())) {
       const resItem = await pool.query(
-        `INSERT INTO timeline_events (title, description, year, type, sort_order)
-         VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-        [title, description, year, type || "startup", sort_order || 0]
+        `INSERT INTO timeline_events (title, description, year, type, branch, branch_event, details, sort_order)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
+        [title, description, year, type || "startup", meta.branch, meta.branch_event, JSON.stringify(meta.details), sort_order || 0]
       );
-      newItem = resItem.rows[0];
+      newItem = withParsedDetails(resItem.rows[0]);
     }
     const store = getFallbackStore();
     if (!store.timeline) store.timeline = [];
@@ -432,6 +472,7 @@ exports.createTimelineEvent = async (req, res) => {
       description,
       year,
       type: type || "startup",
+      ...meta,
       sort_order: sort_order || store.timeline.length + 1,
     };
     store.timeline.push(fallbackItem);
@@ -446,20 +487,22 @@ exports.createTimelineEvent = async (req, res) => {
 exports.updateTimelineEvent = async (req, res) => {
   const { id } = req.params;
   const { title, description, year, type, sort_order } = req.body;
+  const meta = timelineMeta(req.body);
   try {
     if (pool && (await testConnection())) {
       await pool.query(
-        `UPDATE timeline_events 
-         SET title = $1, description = $2, year = $3, type = $4, sort_order = $5, updated_at = NOW() 
-         WHERE id = $6`,
-        [title, description, year, type, sort_order || 0, id]
+        `UPDATE timeline_events
+         SET title = $1, description = $2, year = $3, type = $4, branch = $5, branch_event = $6, details = $7,
+             sort_order = $8, updated_at = NOW()
+         WHERE id = $9`,
+        [title, description, year, type, meta.branch, meta.branch_event, JSON.stringify(meta.details), sort_order || 0, id]
       );
     }
     const store = getFallbackStore();
     if (store.timeline) {
       const idx = store.timeline.findIndex((t) => String(t.id) === String(id));
       if (idx !== -1) {
-        store.timeline[idx] = { ...store.timeline[idx], title, description, year, type, sort_order };
+        store.timeline[idx] = { ...store.timeline[idx], title, description, year, type, ...meta, sort_order };
         saveFallbackStore(store);
       }
     }
@@ -537,8 +580,8 @@ exports.updateTechStackItem = async (req, res) => {
   try {
     if (pool && (await testConnection())) {
       await pool.query(
-        `UPDATE tech_stack 
-         SET name = $1, category = $2, icon_name = $3, color = $4, sort_order = $5 
+        `UPDATE tech_stack
+         SET name = $1, category = $2, icon_name = $3, color = $4, sort_order = $5
          WHERE id = $6`,
         [name, category, icon_name, color, sort_order || 0, id]
       );
@@ -656,7 +699,7 @@ exports.updateSettings = async (req, res) => {
         await pool.query(
           `INSERT INTO site_settings (setting_key, setting_value, updated_at)
            VALUES ($1, $2, NOW())
-           ON CONFLICT (setting_key) DO UPDATE 
+           ON CONFLICT (setting_key) DO UPDATE
            SET setting_value = $2, updated_at = NOW()`,
           [key, JSON.stringify(value)]
         );

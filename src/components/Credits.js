@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "../styles/Credits.css";
 import SideNavBar from "./SideNavBar";
 import { usePortfolio } from "../context/PortfolioContext";
+import { EggCounter } from "./EasterEggs";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -68,6 +69,7 @@ const Credits = () => {
           </a>
         </div>
         <div className="footer-copyright">{copyrightText}</div>
+        <EggCounter />
       </div>
     </div>
   );
