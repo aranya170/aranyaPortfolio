@@ -1,0 +1,196 @@
+/* Egg toast: bottom-centre, clear of the side rail and the loading pill */
+.egg-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 2100;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: max-content;
+  max-width: min(460px, calc(100vw - 32px));
+  padding: 12px 18px 12px 14px;
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  border-radius: 12px;
+  background-color: var(--surface);
+  box-shadow: var(--shadow-box);
+  transform: translateX(-50%);
+  animation: egg-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.egg-toast-dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background-color: var(--signal);
+}
+
+.egg-toast-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.egg-toast-sub {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--signal);
+}
+
+@keyframes egg-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.egg-toast-close {
+  flex-shrink: 0;
+  margin: -4px -8px 0 4px;
+  padding: 0 6px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.egg-toast-close:hover {
+  color: var(--text);
+}
+
+/* Footer counter: progress and the current clue */
+.egg-counter {
+  margin-top: 6px;
+}
+
+.egg-counter-status {
+  margin: 0;
+  color: var(--text);
+}
+
+.egg-counter-button {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.egg-counter-button:hover,
+.egg-counter-button:focus-visible {
+  color: var(--primary-bright);
+}
+
+.egg-counter-hint {
+  margin: 6px auto 0;
+  max-width: 420px;
+  color: var(--text);
+}
+
+/* Logo egg: a single barrel roll */
+.logo-barrel-roll {
+  animation: logo-roll 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes logo-roll {
+  to {
+    transform: rotate(720deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .egg-toast,
+  .logo-barrel-roll {
+    animation: none;
+  }
+}
+
+/* ── Trail targets: the current one pulses (html[data-egg-step] is set by EasterEggs.js) ── */
+@keyframes egg-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(244, 63, 94, 0.35);
+  }
+}
+
+html[data-egg-step="logo"] .logo-container,
+html[data-egg-step="photo"] .about-profile-image,
+html[data-egg-step="quit"] .changelog-end,
+html[data-egg-step="python"] .tech-icon-container[data-tech="python"] {
+  animation: egg-pulse 1.8s ease-in-out infinite;
+}
+
+html[data-egg-step="logo"] .logo-container {
+  border-radius: 10px;
+}
+
+/* Egg 3: the photo objects to being poked */
+.egg-wiggle {
+  animation: egg-wiggle 0.6s ease-in-out;
+}
+
+@keyframes egg-wiggle {
+  20% {
+    transform: rotate(-4deg) scale(0.97);
+  }
+  40% {
+    transform: rotate(4deg) scale(0.97);
+  }
+  60% {
+    transform: rotate(-2deg);
+  }
+  80% {
+    transform: rotate(2deg);
+  }
+}
+
+/* Egg 5: Python gets very excited */
+.egg-bounce .tech-icon {
+  animation: egg-bounce 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes egg-bounce {
+  30% {
+    transform: translateY(-14px) rotate(-12deg) scale(1.25);
+  }
+  60% {
+    transform: translateY(0) rotate(8deg) scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-egg-step] .logo-container,
+  html[data-egg-step] .about-profile-image,
+  html[data-egg-step] .changelog-end,
+  html[data-egg-step] .tech-icon-container,
+  .egg-wiggle,
+  .egg-bounce .tech-icon {
+    animation: none;
+  }
+
+  /* Still mark the target, just without motion */
+  html[data-egg-step="logo"] .logo-container,
+  html[data-egg-step="photo"] .about-profile-image,
+  html[data-egg-step="quit"] .changelog-end,
+  html[data-egg-step="python"] .tech-icon-container[data-tech="python"] {
+    outline: 2px solid var(--signal);
+    outline-offset: 3px;
+  }
+}

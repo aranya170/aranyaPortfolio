@@ -2,6 +2,17 @@ const { pool, getFallbackStore, testConnection } = require("../config/db");
 const seedData = require("../db/seedData");
 
 // Get all portfolio sectors in one clean payload
+// Timeline sub-commits are stored as a JSON string
+const parseDetails = (raw) => {
+  if (Array.isArray(raw)) return raw;
+  try {
+    const parsed = JSON.parse(raw || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+};
+
 exports.getPortfolioData = async (req, res) => {
   try {
     const isDbConnected = await testConnection();
@@ -102,6 +113,9 @@ exports.getPortfolioData = async (req, res) => {
         description: t.description,
         year: t.year,
         type: t.type,
+        branch: t.branch || null,
+        branch_event: t.branch_event || null,
+        details: parseDetails(t.details),
         sort_order: t.sort_order,
       }));
 

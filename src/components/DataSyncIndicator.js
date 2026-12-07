@@ -28,10 +28,10 @@ export default function DataSyncIndicator() {
   if (!visible) return null;
 
   let state = "loading";
-  let message = isSlow ? "Waking up the server, hang tight…" : "Fetching the latest updates…";
+  let message = isSlow ? "Waking up the server. It's on a free plan, so it naps…" : "Fetching the latest updates…";
   if (!loading) {
     state = isBackendOnline ? "done" : "offline";
-    message = isBackendOnline ? "Up to date" : "Showing saved content";
+    message = isBackendOnline ? "Up to date" : "Server's still asleep. Showing the saved copy";
   }
 
   return (

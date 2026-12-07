@@ -11,6 +11,32 @@
       "env": {
         "BROWSER": "none"
       }
+    },
+    {
+      "name": "backend-offline",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "server/server.js"
+      ],
+      "port": 5000,
+      "env": {
+        "DATABASE_URL": "postgres://offline:offline@127.0.0.1:1/offline",
+        "NODE_ENV": "development",
+        "PORT": "5000"
+      }
+    },
+    {
+      "name": "frontend-local-api",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "start"
+      ],
+      "port": 3001,
+      "env": {
+        "BROWSER": "none",
+        "PORT": "3001",
+        "REACT_APP_API_URL": "http://localhost:5000/api"
+      }
     }
   ]
 }

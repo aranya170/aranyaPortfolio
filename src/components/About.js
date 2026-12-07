@@ -5,24 +5,26 @@ import Icon from "./Icons";
 import "../styles/About.css";
 import { usePortfolio } from "../context/PortfolioContext";
 import { assetUrl } from "../services/api";
+import { sanitizeHtml } from "../utils/sanitizeHtml";
+import { foundEgg } from "./EasterEggs";
+import { makeMultiClick, replayClass } from "./tripleClick";
 
 gsap.registerPlugin(ScrollTrigger);
-
-// Paragraphs come from the admin panel. Escape everything, then re-allow only
-// the highlight span, so no other HTML (or script) can reach the page.
-const toSafeHtml = (text) =>
-  String(text)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/&lt;span class=(["'])highlight\1&gt;/g, '<span class="highlight">')
-    .replace(/&lt;\/span&gt;/g, "</span>");
 
 const About = () => {
   const { portfolio } = usePortfolio();
   const aboutData = portfolio.about;
 
   const aboutRef = useRef(null);
+  const photoRef = useRef(null);
+
+  // Easter egg 3: three clicks on the photo
+  const onPhotoClick = useRef(
+    makeMultiClick(() => {
+      replayClass(photoRef.current, "egg-wiggle");
+      foundEgg("photo", "Hey! Personal space. (That is my good side, though.)");
+    })
+  ).current;
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -77,6 +79,8 @@ const About = () => {
               height="450"
               loading="lazy" 
               className="about-profile-image"
+              ref={photoRef}
+              onClick={onPhotoClick}
             />
           </div>
           
@@ -89,7 +93,7 @@ const About = () => {
               {paragraphs.map((para, idx) => (
                 <p
                   key={idx}
-                  dangerouslySetInnerHTML={{ __html: toSafeHtml(para) }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(para) }}
                 />
               ))}
             </div>

@@ -328,3 +328,13 @@
     animation: none;
   }
 }
+
+/* Easter egg: the rubber duck's title appears once it's promoted to the gantry */
+.cell-label-role {
+  display: none;
+  color: #f5c542;
+}
+
+.cell-label.is-perched .cell-label-role {
+  display: inline;
+}

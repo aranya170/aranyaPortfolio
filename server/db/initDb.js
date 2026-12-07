@@ -148,9 +148,18 @@ async function initDatabase(force = false) {
       console.log("Seeding timeline milestones...");
       for (const t of seedData.timeline) {
         await pool.query(
-          `INSERT INTO timeline_events (title, description, year, type, sort_order)
-           VALUES ($1, $2, $3, $4, $5)`,
-          [t.title, t.description, t.year || t.timeframe || "", t.type || "idea", t.sort_order || 1]
+          `INSERT INTO timeline_events (title, description, year, type, branch, branch_event, details, sort_order)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+          [
+            t.title,
+            t.description,
+            t.year || t.timeframe || "",
+            t.type || "idea",
+            t.branch || null,
+            t.branch_event || null,
+            JSON.stringify(t.details || []),
+            t.sort_order || 1,
+          ]
         );
       }
     }

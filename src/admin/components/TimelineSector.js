@@ -3,6 +3,53 @@ import { api } from "../../services/api";
 import { usePortfolio } from "../../context/PortfolioContext";
 import { VscAdd, VscEdit, VscTrash, VscSave, VscClose, VscMilestone } from "react-icons/vsc";
 
+// Sub-commits (shown on the public git-graph timeline) are edited as plain text:
+//   # Group label
+//   Lead :: text        (bold lead, then text)
+//   - text              (item without a lead)
+const detailsToText = (details) => {
+  let groups = details;
+  if (typeof groups === "string") {
+    try {
+      groups = JSON.parse(groups);
+    } catch (e) {
+      groups = [];
+    }
+  }
+  if (!Array.isArray(groups)) return "";
+  return groups
+    .map((g) =>
+      [`# ${g.label || ""}`.trim()]
+        .concat((g.items || []).map((it) => (it.lead ? `${it.lead} :: ${it.text || ""}` : `- ${it.text || ""}`)))
+        .join("\n")
+    )
+    .join("\n\n");
+};
+
+const textToDetails = (text) => {
+  const groups = [];
+  let current = null;
+  String(text || "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .forEach((line) => {
+      if (line.startsWith("#")) {
+        current = { label: line.replace(/^#+\s*/, ""), items: [] };
+        groups.push(current);
+        return;
+      }
+      if (!current) {
+        current = { label: "", items: [] };
+        groups.push(current);
+      }
+      const sep = line.indexOf("::");
+      if (sep !== -1) current.items.push({ lead: line.slice(0, sep).trim(), text: line.slice(sep + 2).trim() });
+      else current.items.push({ lead: "", text: line.replace(/^[-*]\s*/, "") });
+    });
+  return groups;
+};
+
 export default function TimelineSector() {
   const { refreshPortfolio } = usePortfolio();
   const [timeline, setTimeline] = useState([]);
@@ -17,6 +64,9 @@ export default function TimelineSector() {
     description: "",
     year: "",
     type: "startup",
+    branch: "",
+    branch_event: "",
+    detailsText: "",
     sort_order: 1,
   });
 
@@ -45,6 +95,9 @@ export default function TimelineSector() {
       description: "",
       year: "2026",
       type: "startup",
+      branch: "",
+      branch_event: "",
+      detailsText: "",
       sort_order: timeline.length + 1,
     });
     setIsModalOpen(true);
@@ -57,6 +110,9 @@ export default function TimelineSector() {
       description: item.description || "",
       year: item.year || "",
       type: item.type || "startup",
+      branch: item.branch || "",
+      branch_event: item.branch_event || "",
+      detailsText: detailsToText(item.details),
       sort_order: item.sort_order || 1,
     });
     setIsModalOpen(true);
@@ -77,12 +133,14 @@ export default function TimelineSector() {
   const handleSaveModal = async (e) => {
     e.preventDefault();
     setSaving(true);
+    const { detailsText, ...fields } = formState;
+    const payload = { ...fields, details: textToDetails(detailsText) };
     try {
       if (editingItem) {
-        await api.updateTimelineEvent(editingItem.id, formState);
+        await api.updateTimelineEvent(editingItem.id, payload);
         setAlert({ type: "success", text: `Updated milestone "${formState.title}"` });
       } else {
-        await api.createTimelineEvent(formState);
+        await api.createTimelineEvent(payload);
         setAlert({ type: "success", text: `Added new milestone "${formState.title}"` });
       }
       setIsModalOpen(false);
@@ -248,11 +306,13 @@ export default function TimelineSector() {
                       value={formState.type}
                       onChange={(e) => setFormState({ ...formState, type: e.target.value })}
                     >
-                      <option value="startup">Startup / Innovation</option>
-                      <option value="education">Education</option>
-                      <option value="research">Research</option>
-                      <option value="career">Career & Leadership</option>
-                      <option value="statistics">Skills & Design</option>
+                      {/* For a "... - Present" milestone, the type names its still-running branch */}
+                      <option value="idea">Beginnings (tinkering)</option>
+                      <option value="career">Career (side-quests)</option>
+                      <option value="statistics">Skills (skills)</option>
+                      <option value="education">Education (university)</option>
+                      <option value="research">Research (research)</option>
+                      <option value="startup">Leadership (leadership)</option>
                     </select>
                   </div>
 
@@ -276,6 +336,46 @@ export default function TimelineSector() {
                     rows={3}
                     placeholder="Provide a concise description of this milestone..."
                     required
+                  />
+                </div>
+
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+                  <div className="admin-form-group">
+                    <label className="admin-label">Git branch (optional)</label>
+                    <input
+                      type="text"
+                      className="admin-input"
+                      value={formState.branch}
+                      onChange={(e) => setFormState({ ...formState, branch: e.target.value })}
+                      placeholder="e.g. campus"
+                    />
+                  </div>
+                  <div className="admin-form-group">
+                    <label className="admin-label">Branch event</label>
+                    <select
+                      className="admin-select"
+                      value={formState.branch_event}
+                      onChange={(e) => setFormState({ ...formState, branch_event: e.target.value })}
+                    >
+                      <option value="">None</option>
+                      <option value="checkout">checkout: this milestone starts the branch</option>
+                      <option value="merge">merge: this milestone ends the branch</option>
+                    </select>
+                  </div>
+                </div>
+                <p style={{ margin: "-4px 0 14px", fontSize: "0.78rem", color: "#8b949e" }}>
+                  Milestones dated "… - Present" show as still-running branches automatically.
+                </p>
+
+                <div className="admin-form-group">
+                  <label className="admin-label">Sub-commits (optional, usually on a merge)</label>
+                  <textarea
+                    className="admin-textarea"
+                    value={formState.detailsText}
+                    onChange={(e) => setFormState({ ...formState, detailsText: e.target.value })}
+                    rows={7}
+                    placeholder={"# Research\nRoboNeT :: Bangladesh's first open-source robotics repo\n- An item without a bold lead"}
+                    style={{ fontFamily: "monospace", fontSize: "0.85rem" }}
                   />
                 </div>
               </div>

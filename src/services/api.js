@@ -89,11 +89,6 @@ export const api = {
       method: "POST",
       body: JSON.stringify(credentials),
     }),
-  register: (data) =>
-    request("/auth/register", {
-      method: "POST",
-      body: JSON.stringify(data),
-    }),
   getMe: () => request("/auth/me"),
   changePassword: (passwords) =>
     request("/auth/change-password", {

@@ -132,7 +132,7 @@ export default function AboutSector() {
             </div>
             <label className="admin-btn admin-btn-secondary admin-btn-sm" style={{ cursor: "pointer", display: "inline-flex" }}>
               <VscCloudUpload /> {uploading ? "Uploading..." : "Upload Photo"}
-              <input type="file" accept="image/*" onChange={handleImageUpload} style={{ display: "none" }} />
+              <input type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.avif" onChange={handleImageUpload} style={{ display: "none" }} />
             </label>
             <input
               type="text"

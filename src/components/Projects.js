@@ -3,7 +3,6 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Flip } from "gsap/Flip";
 
-import ProjectList from "./ProjectList";
 import Icon from "./Icons";
 import "../styles/Projects.css";
 import {
@@ -52,12 +51,8 @@ const getReadmeIdx = (files) => {
 
 export default function Projects() {
   const { portfolio } = usePortfolio();
-  const projectsData =
-    portfolio &&
-    portfolio.projects &&
-    Object.keys(portfolio.projects).length > 0
-      ? portfolio.projects
-      : ProjectList;
+  // The context always holds projects: live data, the cached copy or the built-in snapshot
+  const projectsData = portfolio.projects;
 
   const sectionKeys = Object.keys(projectsData);
 

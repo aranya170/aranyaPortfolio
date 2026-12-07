@@ -6,8 +6,6 @@ import { VscLock, VscKey, VscAccount, VscArrowLeft } from "react-icons/vsc";
 export default function AdminLogin({ onLoginSuccess, onBackToSite }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [isRegisterMode, setIsRegisterMode] = useState(false);
-  const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [slowNotice, setSlowNotice] = useState(false);
   const [error, setError] = useState("");
@@ -33,23 +31,11 @@ export default function AdminLogin({ onLoginSuccess, onBackToSite }) {
     setSlowNotice(false);
 
     try {
-      if (isRegisterMode) {
-        const res = await api.register({ username, email, password });
-        if (res && res.token) {
-          localStorage.setItem("portfolio_admin_token", res.token);
-          localStorage.setItem("portfolio_admin_user", JSON.stringify(res.user));
-          onLoginSuccess(res.user);
-        } else {
-          setSuccessMsg("Admin registered! Please login.");
-          setIsRegisterMode(false);
-        }
-      } else {
-        const res = await api.login({ username, password });
-        if (res && res.token) {
-          localStorage.setItem("portfolio_admin_token", res.token);
-          localStorage.setItem("portfolio_admin_user", JSON.stringify(res.user));
-          onLoginSuccess(res.user);
-        }
+      const res = await api.login({ username, password });
+      if (res && res.token) {
+        localStorage.setItem("portfolio_admin_token", res.token);
+        localStorage.setItem("portfolio_admin_user", JSON.stringify(res.user));
+        onLoginSuccess(res.user);
       }
     } catch (err) {
       setError(
@@ -84,12 +70,10 @@ export default function AdminLogin({ onLoginSuccess, onBackToSite }) {
             <VscLock />
           </div>
           <h2 style={{ fontSize: "1.4rem", fontWeight: 700, margin: "0 0 6px", color: "#fff" }}>
-            {isRegisterMode ? "Create Admin Account" : "Portfolio Admin Portal"}
+            Portfolio Admin Portal
           </h2>
           <p style={{ fontSize: "0.85rem", color: "#8b949e", margin: 0 }}>
-            {isRegisterMode
-              ? "Set up your credentials to manage your site"
-              : "Manage PostgreSQL sectors, projects & messages"}
+            Manage PostgreSQL sectors, projects & messages
           </p>
         </div>
 
@@ -137,20 +121,6 @@ export default function AdminLogin({ onLoginSuccess, onBackToSite }) {
             </div>
           </div>
 
-          {isRegisterMode && (
-            <div className="admin-form-group">
-              <label className="admin-label">Admin Email</label>
-              <input
-                type="email"
-                className="admin-input"
-                placeholder="aranya.akd@gmail.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-          )}
-
           <div className="admin-form-group">
             <label className="admin-label">Password</label>
             <div style={{ position: "relative" }}>
@@ -172,11 +142,7 @@ export default function AdminLogin({ onLoginSuccess, onBackToSite }) {
             style={{ width: "100%", padding: "12px", fontSize: "1rem" }}
             disabled={loading}
           >
-            {loading
-              ? "Authenticating..."
-              : isRegisterMode
-              ? "Register & Enter"
-              : "Sign In to Dashboard"}
+            {loading ? "Authenticating..." : "Sign In to Dashboard"}
           </button>
         </form>
 
@@ -188,19 +154,6 @@ export default function AdminLogin({ onLoginSuccess, onBackToSite }) {
             justifyContent: "space-between",
           }}
         >
-          <button
-            type="button"
-            onClick={() => setIsRegisterMode(!isRegisterMode)}
-            style={{
-              background: "none",
-              border: "none",
-              color: "#58a6ff",
-              fontSize: "0.82rem",
-              cursor: "pointer",
-            }}
-          >
-            {isRegisterMode ? "← Already have an account? Sign in" : "Register new admin"}
-          </button>
 
           <button
             type="button"
